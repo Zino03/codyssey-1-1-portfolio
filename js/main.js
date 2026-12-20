@@ -6,7 +6,8 @@ const NAV_SCROLL_THRESHOLD = 60;  // 이 값 이상 스크롤하면 네비 배�
 const THEME_STORAGE_KEY = 'theme'; // localStorage 키
 const REVEAL_THRESHOLD = 0.2;     // 요소가 20% 이상 보이면 등장 애니메이션 실행
 const GITHUB_USERNAME = 'Zino03';
-const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
+const HIDDEN_REPOS = ['my-claude', 'Login-test']; // Projects에 표시하지 않을 저장소 이름
+const GITHUB_API_URL =`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
 
 // ==========================================================
 // DOM 선택
@@ -316,8 +317,8 @@ const fetchProjects = async () => {
 
     const data = await response.json();
 
-    // filter: 포크한 저장소는 제외하고 직접 만든 것만 표시
-    const repos = data.filter(({ fork }) => !fork);
+    // filter: 포크한 저장소와 숨김 목록에 있는 저장소는 제외
+    const repos = data.filter(({ fork, name }) => !fork && !HIDDEN_REPOS.includes(name));
 
     if (repos.length === 0) {
       setProjectsState({ status: 'empty', repos: [] });

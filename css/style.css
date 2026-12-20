@@ -641,4 +641,9 @@ button {
   .nav {
     padding: 0 var(--space-lg);
   }
+
+  /* 푸터 내용을 본문(최대 1100px) 폭에 맞춰 정렬 */
+  .site-footer {
+    padding-inline: max(var(--space-lg), calc((100% - 1100px) / 2 + var(--space-lg)));
+  }
 }

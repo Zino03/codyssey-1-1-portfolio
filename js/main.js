@@ -4,6 +4,7 @@
 const SCROLL_TOP_THRESHOLD = 300; // 이 값 이상 스크롤하면 스크롤 탑 버튼 표시
 const NAV_SCROLL_THRESHOLD = 60;  // 이 값 이상 스크롤하면 네비 배경 변경
 const THEME_STORAGE_KEY = 'theme'; // localStorage 키
+const REVEAL_THRESHOLD = 0.2;     // 요소가 20% 이상 보이면 등장 애니메이션 실행
 const GITHUB_USERNAME = 'Zino03';
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
 
@@ -337,3 +338,25 @@ projectsContainer.addEventListener('click', (event) => {
 });
 
 fetchProjects();
+
+// ==========================================================
+// 8. 스크롤 애니메이션 (Intersection Observer)
+//    이벤트(요소가 화면에 들어옴) → 상태(보임) → 렌더링(.visible 추가)
+// ==========================================================
+const revealTargets = document.querySelectorAll('.section');
+
+// JS가 동작할 때만 숨김 클래스를 붙인다 (JS가 실패해도 내용은 보이도록)
+revealTargets.forEach((el) => el.classList.add('reveal'));
+
+const revealObserver = new IntersectionObserver(
+  (entries, observer) => {
+    entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      target.classList.add('visible');
+      observer.unobserve(target); // 한 번 나타나면 더 이상 관찰하지 않음
+    });
+  },
+  { threshold: REVEAL_THRESHOLD }
+);
+
+revealTargets.forEach((el) => revealObserver.observe(el));

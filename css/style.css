@@ -543,6 +543,33 @@ button {
 }
 
 /* ==========================================================
+   스크롤 등장 애니메이션 (JS가 .reveal → .visible 순서로 붙인다)
+   ========================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 움직임 줄이기 설정을 켠 사용자에게는 애니메이션 생략 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================
    11. 반응형: 태블릿 (768px~)
    ========================================================== */
 @media (min-width: 768px) {

@@ -4,6 +4,8 @@
 const SCROLL_TOP_THRESHOLD = 300; // 이 값 이상 스크롤하면 스크롤 탑 버튼 표시
 const NAV_SCROLL_THRESHOLD = 60;  // 이 값 이상 스크롤하면 네비 배경 변경
 const THEME_STORAGE_KEY = 'theme'; // localStorage 키
+const GITHUB_USERNAME = 'Zino03';
+const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
 
 // ==========================================================
 // DOM 선택
@@ -16,6 +18,7 @@ const scrollTopBtn = document.querySelector('#scroll-top');
 const themeToggle = document.querySelector('#theme-toggle');
 const contactForm = document.querySelector('#contact-form');
 const formSuccess = document.querySelector('#form-success');
+const projectsContainer = document.querySelector('#projects-container');
 
 // ==========================================================
 // 1. 햄버거 메뉴 토글
@@ -208,3 +211,129 @@ contactForm.addEventListener('submit', (event) => {
     renderFieldError(fieldName);
   });
 });
+
+// ==========================================================
+// 7. GitHub API 연동 (상태 → 렌더링 #3)
+//    API 호출 → 상태(loading/success/error/empty) 변경 → Projects 렌더링
+// ==========================================================
+
+// 상태
+const projectsState = {
+  status: 'idle', // 'loading' | 'success' | 'error' | 'empty'
+  repos: [],
+  errorMessage: '',
+};
+
+// 외부 데이터를 innerHTML에 넣기 전에 특수문자를 이스케이프 (XSS 방지)
+const escapeHTML = (text) =>
+  String(text)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
+const formatDate = (isoString) => new Date(isoString).toLocaleDateString('ko-KR');
+
+// 저장소 1개 → 카드 HTML (구조분해 할당 + 템플릿 리터럴)
+const createProjectCard = ({ name, description, language, stargazers_count, html_url, updated_at }) => `
+  <article class="project-card">
+    <h3 class="project-card__title">
+      <a href="${escapeHTML(html_url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(name)}</a>
+    </h3>
+    <p class="project-card__desc">${escapeHTML(description ?? '설명이 없습니다.')}</p>
+    <div class="project-card__meta">
+      <span>${escapeHTML(language ?? '기타')}</span>
+      <span>⭐ ${stargazers_count}</span>
+    </div>
+    <p class="project-card__date">업데이트: ${formatDate(updated_at)}</p>
+  </article>
+`;
+
+// 렌더링: 상태에 따라 Projects 영역을 다시 그리는 유일한 함수
+const renderProjects = () => {
+  const { status, repos, errorMessage } = projectsState;
+
+  if (status === 'loading') {
+    projectsContainer.innerHTML = `
+      <div class="state">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>프로젝트를 불러오는 중...</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (status === 'error') {
+    projectsContainer.innerHTML = `
+      <div class="state state--error">
+        <p>프로젝트를 불러올 수 없습니다.</p>
+        <p class="state__detail">${escapeHTML(errorMessage)}</p>
+        <button type="button" class="btn btn--primary" data-action="retry">다시 시도</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (status === 'empty') {
+    projectsContainer.innerHTML = `
+      <div class="state">
+        <p>표시할 프로젝트가 없습니다.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (status === 'success') {
+    // map: 저장소 배열 → 카드 HTML 배열 → join으로 하나의 문자열
+    projectsContainer.innerHTML = repos.map(createProjectCard).join('');
+  }
+};
+
+// 상태를 바꾸고 바로 렌더링 (React의 setState와 비슷한 역할)
+const setProjectsState = (nextState) => {
+  Object.assign(projectsState, nextState);
+  renderProjects();
+};
+
+const fetchProjects = async () => {
+  setProjectsState({ status: 'loading', errorMessage: '' });
+
+  try {
+    const response = await fetch(GITHUB_API_URL);
+
+    // fetch는 404/403이어도 에러를 던지지 않으므로 직접 확인
+    if (!response.ok) {
+      if (response.status === 403 || response.status === 429) {
+        throw new Error('GitHub API 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.');
+      }
+      if (response.status === 404) {
+        throw new Error('GitHub 사용자를 찾을 수 없습니다.');
+      }
+      throw new Error(`서버 응답 오류 (${response.status})`);
+    }
+
+    const data = await response.json();
+
+    // filter: 포크한 저장소는 제외하고 직접 만든 것만 표시
+    const repos = data.filter(({ fork }) => !fork);
+
+    if (repos.length === 0) {
+      setProjectsState({ status: 'empty', repos: [] });
+    } else {
+      setProjectsState({ status: 'success', repos });
+    }
+  } catch (error) {
+    // 네트워크 끊김 등은 TypeError로 들어온다
+    const message = error instanceof TypeError ? '네트워크 연결을 확인해 주세요.' : error.message;
+    setProjectsState({ status: 'error', errorMessage: message });
+  }
+};
+
+// 재시도 버튼은 innerHTML로 다시 그려지므로, 부모 컨테이너에 이벤트 위임
+projectsContainer.addEventListener('click', (event) => {
+  const retryBtn = event.target.closest('[data-action="retry"]');
+  if (retryBtn) fetchProjects();
+});
+
+fetchProjects();

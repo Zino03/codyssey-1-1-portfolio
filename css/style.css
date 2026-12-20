@@ -378,10 +378,25 @@ button {
   color: var(--color-text-muted);
 }
 
+.project-card__title a:hover {
+  text-decoration: underline;
+}
+
 .project-card__meta {
   display: flex;
   justify-content: space-between;
   font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.project-card__date {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.state__detail {
+  margin-top: var(--space-xs);
+  font-size: 0.875rem;
   color: var(--color-text-muted);
 }
 

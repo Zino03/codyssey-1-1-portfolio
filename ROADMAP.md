@@ -7,14 +7,14 @@
 
 - [x] Step 0. 준비 (폴더, Live Server, GitHub 저장소) — 폴더 생성 완료, Live Server/저장소는 직접 확인
 - [x] Step 1. HTML 시맨틱 구조
-- [ ] Step 2. CSS 기본 (변수, 다크모드 변수, 모바일 퍼스트)
-- [ ] Step 3. 반응형 레이아웃 (Flex 네비, Grid 카드, 브레이크포인트)
-- [ ] Step 4. JS 기초 인터랙션 (햄버거, 스크롤, 스크롤탑, 네비 배경)
-- [ ] Step 5. 다크 모드 + localStorage (상태 → 렌더링 #1)
-- [ ] Step 6. 폼 유효성 검사 (상태 → 렌더링 #2)
-- [ ] Step 7. GitHub API 연동 (로딩/성공/에러/빈 상태, 상태 → 렌더링 #3)
-- [ ] Step 8. 스크롤 애니메이션 (IntersectionObserver)
-- [ ] Step 9. 보너스 (필터, 타이핑 효과, 시스템 다크모드 등)
+- [x] Step 2. CSS 기본 (변수, 다크모드 변수, 모바일 퍼스트)
+- [x] Step 3. 반응형 레이아웃 (Flex 네비, Grid 카드, 브레이크포인트)
+- [x] Step 4. JS 기초 인터랙션 (햄버거, 스크롤, 스크롤탑, 네비 배경)
+- [x] Step 5. 다크 모드 + localStorage (상태 → 렌더링 #1)
+- [x] Step 6. 폼 유효성 검사 (상태 → 렌더링 #2)
+- [x] Step 7. GitHub API 연동 (로딩/성공/에러/빈 상태, 상태 → 렌더링 #3)
+- [x] Step 8. 스크롤 애니메이션 (IntersectionObserver)
+- [ ] Step 9. 보너스 — 시스템 다크모드 감지만 적용, 나머지는 건너뜀
 - [ ] Step 10. README 작성 + 스크린샷 + GitHub Pages 배포
 - [ ] Step 11. 최종 점검 (체크리스트)
 

@@ -14,6 +14,8 @@ const navMenu = document.querySelector('#nav-menu');
 const navLinks = document.querySelectorAll('.nav__menu a, .nav__logo, .hero__cta a');
 const scrollTopBtn = document.querySelector('#scroll-top');
 const themeToggle = document.querySelector('#theme-toggle');
+const contactForm = document.querySelector('#contact-form');
+const formSuccess = document.querySelector('#form-success');
 
 // ==========================================================
 // 1. 햄버거 메뉴 토글
@@ -125,3 +127,84 @@ themeToggle.addEventListener('click', () => {
 });
 
 renderTheme(); // 첫 로드 시 저장된 테마 반영
+
+// ==========================================================
+// 6. 폼 유효성 검사 (상태 → 렌더링 #2)
+//    이벤트(input/submit) → 상태(errors) → 렌더링(에러 메시지, .invalid)
+// ==========================================================
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FIELD_NAMES = ['name', 'email', 'message'];
+
+// 필드별 검증 규칙: 값을 받아 에러 메시지(문자열)를 돌려준다. 문제 없으면 ''.
+const validators = {
+  name: (value) => (value ? '' : '이름을 입력해 주세요.'),
+  email: (value) => {
+    if (!value) return '이메일을 입력해 주세요.';
+    if (!EMAIL_REGEX.test(value)) return '올바른 이메일 형식이 아닙니다. (예: hello@example.com)';
+    return '';
+  },
+  message: (value) => (value ? '' : '메시지를 입력해 주세요.'),
+};
+
+// 상태: 각 필드의 에러 메시지, 사용자가 건드린 필드
+const formState = {
+  errors: { name: '', email: '', message: '' },
+  touched: { name: false, email: false, message: false },
+};
+
+const getFieldValue = (fieldName) => contactForm.elements[fieldName].value.trim();
+
+const validateField = (fieldName) => {
+  formState.errors[fieldName] = validators[fieldName](getFieldValue(fieldName));
+};
+
+// 렌더링: 상태(errors, touched)를 화면에 반영
+const renderFieldError = (fieldName) => {
+  const input = contactForm.elements[fieldName];
+  const errorEl = document.querySelector(`#${fieldName}-error`);
+  const message = formState.touched[fieldName] ? formState.errors[fieldName] : '';
+
+  errorEl.textContent = message;
+  input.classList.toggle('invalid', Boolean(message));
+  input.setAttribute('aria-invalid', String(Boolean(message)));
+};
+
+// 입력할 때마다 실시간 검증 (한 번이라도 입력한 필드만 에러 표시)
+contactForm.addEventListener('input', (event) => {
+  const { name: fieldName } = event.target;
+  if (!FIELD_NAMES.includes(fieldName)) return;
+
+  formState.touched[fieldName] = true;
+  validateField(fieldName);
+  renderFieldError(fieldName);
+  formSuccess.textContent = ''; // 다시 입력하기 시작하면 성공 메시지 숨김
+});
+
+contactForm.addEventListener('submit', (event) => {
+  event.preventDefault(); // 페이지 새로고침(기본 제출) 방지
+
+  // 제출 시에는 모든 필드를 검증하고 에러를 보여준다
+  FIELD_NAMES.forEach((fieldName) => {
+    formState.touched[fieldName] = true;
+    validateField(fieldName);
+    renderFieldError(fieldName);
+  });
+
+  const firstInvalid = FIELD_NAMES.find((fieldName) => formState.errors[fieldName]);
+  if (firstInvalid) {
+    contactForm.elements[firstInvalid].focus();
+    formSuccess.textContent = '';
+    return;
+  }
+
+  const name = getFieldValue('name');
+  formSuccess.textContent = `${name}님, 메시지가 전송되었습니다. 감사합니다!`;
+
+  // 초기화: 입력값과 상태를 처음으로 되돌리고 다시 렌더링
+  contactForm.reset();
+  FIELD_NAMES.forEach((fieldName) => {
+    formState.touched[fieldName] = false;
+    formState.errors[fieldName] = '';
+    renderFieldError(fieldName);
+  });
+});

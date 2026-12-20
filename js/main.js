@@ -3,6 +3,7 @@
 // ==========================================================
 const SCROLL_TOP_THRESHOLD = 300; // 이 값 이상 스크롤하면 스크롤 탑 버튼 표시
 const NAV_SCROLL_THRESHOLD = 60;  // 이 값 이상 스크롤하면 네비 배경 변경
+const THEME_STORAGE_KEY = 'theme'; // localStorage 키
 
 // ==========================================================
 // DOM 선택
@@ -12,6 +13,7 @@ const hamburger = document.querySelector('#hamburger');
 const navMenu = document.querySelector('#nav-menu');
 const navLinks = document.querySelectorAll('.nav__menu a, .nav__logo, .hero__cta a');
 const scrollTopBtn = document.querySelector('#scroll-top');
+const themeToggle = document.querySelector('#theme-toggle');
 
 // ==========================================================
 // 1. 햄버거 메뉴 토글
@@ -76,3 +78,50 @@ const handleScroll = () => {
 
 window.addEventListener('scroll', handleScroll);
 handleScroll(); // 새로고침 시 중간 위치에서 시작해도 바로 반영
+
+// ==========================================================
+// 5. 다크 모드 (상태 → 렌더링 #1)
+//    이벤트(click) → 상태(theme 변경) → 렌더링(data-theme, 버튼) + 저장
+// ==========================================================
+const getSavedTheme = () => {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    return null; // 시크릿 모드 등에서 localStorage 접근이 막힌 경우
+  }
+};
+
+const saveTheme = (theme) => {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // 저장 실패해도 화면 전환은 동작하도록 무시
+  }
+};
+
+// 저장값이 없으면 시스템 설정(prefers-color-scheme)을 따른다 (보너스)
+const getInitialTheme = () => {
+  const saved = getSavedTheme();
+  if (saved === 'light' || saved === 'dark') return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
+// 상태
+let theme = getInitialTheme();
+
+// 렌더링: 상태를 화면에 반영하는 유일한 함수
+const renderTheme = () => {
+  const isDark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  themeToggle.textContent = isDark ? '☀️' : '🌙';
+  themeToggle.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+};
+
+// 이벤트 → 상태 변경 → 저장 → 렌더링
+themeToggle.addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  saveTheme(theme);
+  renderTheme();
+});
+
+renderTheme(); // 첫 로드 시 저장된 테마 반영
